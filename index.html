@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Déjeuner sur l'herbe — Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: linear-gradient(135deg, #1E3A5F 0%, #2C5282 50%, #C8102E 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    color: #1A1A1A;
+  }
+  .card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 720px;
+    width: 100%;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 8px;
+    height: 100%;
+    background: linear-gradient(180deg, #1E3A5F 33%, #FFFFFF 33% 66%, #C8102E 66%);
+  }
+  h1 {
+    color: #1E3A5F;
+    font-size: clamp(24px, 5vw, 34px);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .subtitle {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    margin-bottom: 24px;
+    font-size: 16px;
+  }
+  .progress {
+    background: #F0F0F0;
+    border-radius: 10px;
+    height: 8px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, #1E3A5F, #C8102E);
+    height: 100%;
+    transition: width 0.4s ease;
+    border-radius: 10px;
+  }
+  .question-number {
+    color: #C8102E;
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .question {
+    font-size: clamp(18px, 3.5vw, 22px);
+    color: #1A1A1A;
+    margin-bottom: 24px;
+    line-height: 1.4;
+    font-weight: bold;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 540px) {
+    .options { grid-template-columns: 1fr; }
+  }
+  .option {
+    background: #F8F8F8;
+    border: 2px solid #E0E0E0;
+    border-radius: 12px;
+    padding: 18px 16px;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    color: #1A1A1A;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 70px;
+  }
+  .option:hover:not(:disabled) {
+    border-color: #1E3A5F;
+    background: #EFF3F8;
+    transform: translateY(-2px);
+  }
+  .option:disabled { cursor: not-allowed; }
+  .option-letter {
+    background: #1E3A5F;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .option.correct {
+    background: #D4EDDA;
+    border-color: #28A745;
+  }
+  .option.correct .option-letter { background: #28A745; }
+  .option.wrong {
+    background: #F8D7DA;
+    border-color: #DC3545;
+  }
+  .option.wrong .option-letter { background: #DC3545; }
+  .feedback {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 10px;
+    font-size: 16px;
+    text-align: center;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.right {
+    background: #D4EDDA;
+    color: #155724;
+  }
+  .feedback.wrong {
+    background: #F8D7DA;
+    color: #721C24;
+  }
+  .next-btn {
+    margin-top: 16px;
+    background: #1E3A5F;
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-family: inherit;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #2C5282; }
+  .score-screen {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .score-big {
+    font-size: clamp(48px, 12vw, 80px);
+    color: #1E3A5F;
+    font-weight: bold;
+    margin: 16px 0;
+  }
+  .score-label {
+    font-size: 20px;
+    color: #666;
+    margin-bottom: 24px;
+  }
+  .verdict {
+    font-size: clamp(20px, 4vw, 26px);
+    color: #C8102E;
+    font-weight: bold;
+    margin-bottom: 24px;
+  }
+  .restart-btn {
+    background: #C8102E;
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .restart-btn:hover { background: #A50D26; }
+  .start-screen { text-align: center; padding: 16px 0; }
+  .start-screen p {
+    margin-bottom: 24px;
+    color: #555;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .start-btn {
+    background: #1E3A5F;
+    color: white;
+    border: none;
+    padding: 16px 40px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .start-btn:hover { background: #2C5282; }
+  .credits {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #999;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="app"></div>
+  <div class="credits">Iker Jiménez Fernández · Irene Medina Espínola</div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Qui a peint Le Déjeuner sur l'herbe ?",
+    options: ["Claude Monet", "Édouard Manet", "Pablo Picasso", "Vincent van Gogh"],
+    correct: 1
+  },
+  {
+    q: "En quelle année Manet peint-il Le Déjeuner sur l'herbe ?",
+    options: ["1763", "1863", "1900", "1500"],
+    correct: 1
+  },
+  {
+    q: "Où se trouve le tableau aujourd'hui ?",
+    options: ["Au Louvre", "Au Musée d'Orsay", "À New York", "À Madrid"],
+    correct: 1
+  },
+  {
+    q: "Comment dit-on « cesta » en français ?",
+    options: ["Un chapeau", "Un panier", "Un tableau", "Une rivière"],
+    correct: 1
+  },
+  {
+    q: "Comment dit-on « río » en français ?",
+    options: ["L'herbe", "Une rivière", "Un arbre", "La nature"],
+    correct: 1
+  },
+  {
+    q: "Comment dit-on « hierba » en français ?",
+    options: ["L'herbe", "Un arbre", "Des vêtements", "Le chapeau"],
+    correct: 0
+  },
+  {
+    q: "Combien de personnages y a-t-il dans le tableau ?",
+    options: ["Deux", "Trois", "Quatre", "Cinq"],
+    correct: 2
+  },
+  {
+    q: "Pourquoi le tableau a-t-il choqué le public en 1863 ?",
+    options: [
+      "Parce qu'il est très grand",
+      "Parce qu'il montre une femme nue moderne avec des hommes habillés",
+      "Parce qu'il est trop sombre",
+      "Parce qu'il n'y a pas de couleurs"
+    ],
+    correct: 1
+  },
+  {
+    q: "De quel tableau ancien Manet s'inspire-t-il ?",
+    options: ["La Joconde", "Le Concert champêtre", "Les Tournesols", "La Nuit étoilée"],
+    correct: 1
+  },
+  {
+    q: "Où Manet est-il né ?",
+    options: ["À Lyon", "À Marseille", "À Paris", "À Madrid"],
+    correct: 2
+  }
+];
+
+const app = document.getElementById('app');
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function showStart() {
+  app.innerHTML = `
+    <div class="start-screen">
+      <h1>LE DÉJEUNER SUR L'HERBE</h1>
+      <div class="subtitle">Quiz sur Édouard Manet et son tableau</div>
+      <p>Réponds à 10 questions pour tester ton vocabulaire et tes connaissances sur le tableau.<br>Bonne chance !</p>
+      <button class="start-btn" onclick="startGame()">Commencer le quiz</button>
+    </div>
+  `;
+}
+
+function startGame() {
+  currentQ = 0;
+  score = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = QUESTIONS[currentQ];
+  const progressPct = ((currentQ) / QUESTIONS.length) * 100;
+  app.innerHTML = `
+    <div class="progress"><div class="progress-bar" style="width: ${progressPct}%"></div></div>
+    <div class="question-number">QUESTION ${currentQ + 1} / ${QUESTIONS.length}  ·  SCORE : ${score}</div>
+    <div class="question">${q.q}</div>
+    <div class="options" id="options">
+      ${q.options.map((opt, i) => `
+        <button class="option" onclick="selectAnswer(${i})">
+          <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+      ${currentQ === QUESTIONS.length - 1 ? 'Voir le résultat' : 'Question suivante'}
+    </button>
+  `;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = QUESTIONS[currentQ];
+  const options = document.querySelectorAll('.option');
+  options.forEach((opt, i) => {
+    opt.disabled = true;
+    if (i === q.correct) opt.classList.add('correct');
+    else if (i === idx) opt.classList.add('wrong');
+  });
+  const feedback = document.getElementById('feedback');
+  if (idx === q.correct) {
+    score++;
+    feedback.className = 'feedback show right';
+    feedback.textContent = "Bravo ! Bonne réponse.";
+  } else {
+    feedback.className = 'feedback show wrong';
+    feedback.textContent = `Mauvaise réponse. La bonne réponse était : ${q.options[q.correct]}`;
+  }
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) showResult();
+  else showQuestion();
+}
+
+function showResult() {
+  let verdict, emoji;
+  const pct = (score / QUESTIONS.length) * 100;
+  if (pct === 100) { verdict = "Parfait ! Tu connais Manet par cœur !"; emoji = "🏆"; }
+  else if (pct >= 80) { verdict = "Excellent travail !"; emoji = "🎨"; }
+  else if (pct >= 60) { verdict = "Pas mal ! Continue à étudier."; emoji = "👍"; }
+  else if (pct >= 40) { verdict = "Tu peux faire mieux. Révise le vocabulaire !"; emoji = "📚"; }
+  else { verdict = "Il faut bien étudier le tableau. Recommence !"; emoji = "💪"; }
+
+  app.innerHTML = `
+    <div class="score-screen">
+      <h1>Quiz terminé</h1>
+      <div style="font-size: 60px; margin: 10px 0;">${emoji}</div>
+      <div class="score-big">${score} / ${QUESTIONS.length}</div>
+      <div class="score-label">${Math.round(pct)} % de bonnes réponses</div>
+      <div class="verdict">${verdict}</div>
+      <button class="restart-btn" onclick="startGame()">Rejouer</button>
+    </div>
+  `;
+}
+
+showStart();
+</script>
+</body>
+</html>
